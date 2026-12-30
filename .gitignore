@@ -1,0 +1,6 @@
+.dart_tool/
+build/
+.flutter-plugins*
+*.jks
+key.properties
+__pycache__/
