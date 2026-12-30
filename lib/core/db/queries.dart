@@ -73,6 +73,8 @@ FROM data_versions v, medicine_sources s WHERE v.kind = 'catalog'
 ''';
 
 /// User database migrations; index + 1 is the version. Append only.
+
+/// User database migrations; index + 1 is the version. Append only.
 const kUserMigrations = <List<String>>[
   [
     'CREATE TABLE favorites(medicine_id TEXT PRIMARY KEY, created_at INTEGER NOT NULL)',
@@ -82,65 +84,15 @@ const kUserMigrations = <List<String>>[
   ],
   [
     'ALTER TABLE recently_viewed ADD COLUMN views INTEGER NOT NULL DEFAULT 1',
-
-    """CREATE TABLE user_medications(
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      medicine_id TEXT,
-      name TEXT NOT NULL CHECK(length(trim(name)) > 0),
-      dose TEXT,
-      instructions TEXT,
-      start_date TEXT NOT NULL,
-      end_date TEXT,
-      times_per_day INTEGER CHECK(times_per_day > 0),
-      status TEXT NOT NULL DEFAULT 'active'
-        CHECK(status IN ('active', 'paused', 'archived'))
-    )""",
-
-    """CREATE TABLE medication_reminders(
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      medication_id INTEGER NOT NULL
-        REFERENCES user_medications(id) ON DELETE CASCADE,
-      kind TEXT NOT NULL
-        CHECK(kind IN ('daily', 'weekly', 'interval')),
-      times TEXT NOT NULL,
-      weekdays TEXT,
-      interval_days INTEGER,
-      anchor_date TEXT NOT NULL,
-      enabled INTEGER NOT NULL DEFAULT 1
-    )""",
-
-    """CREATE TABLE medication_history(
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      medication_id INTEGER NOT NULL
-        REFERENCES user_medications(id) ON DELETE CASCADE,
-      reminder_id INTEGER,
-      scheduled_at TEXT,
-      action TEXT NOT NULL
-        CHECK(action IN ('taken', 'skipped', 'snoozed')),
-      at TEXT NOT NULL
-    )""",
-
-    """CREATE TABLE prescriptions(
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      title TEXT NOT NULL CHECK(length(trim(title)) > 0),
-      doctor TEXT,
-      date TEXT NOT NULL,
-      notes TEXT,
-      image TEXT
-    )""",
-
-    """CREATE TABLE prescription_items(
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      prescription_id INTEGER NOT NULL
-        REFERENCES prescriptions(id) ON DELETE CASCADE,
-      medicine_id TEXT,
-      name TEXT NOT NULL,
-      note TEXT
-    )""",
-
+    "CREATE TABLE user_medications(id INTEGER PRIMARY KEY AUTOINCREMENT, medicine_id TEXT, name TEXT NOT NULL CHECK(length(trim(name)) > 0), dose TEXT, instructions TEXT, start_date TEXT NOT NULL, end_date TEXT, times_per_day INTEGER CHECK(times_per_day > 0), status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','paused','archived')))",
+    "CREATE TABLE medication_reminders(id INTEGER PRIMARY KEY AUTOINCREMENT, medication_id INTEGER NOT NULL REFERENCES user_medications(id) ON DELETE CASCADE, kind TEXT NOT NULL CHECK(kind IN ('daily','weekly','interval')), times TEXT NOT NULL, weekdays TEXT, interval_days INTEGER, anchor_date TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 1)",
+    "CREATE TABLE medication_history(id INTEGER PRIMARY KEY AUTOINCREMENT, medication_id INTEGER NOT NULL REFERENCES user_medications(id) ON DELETE CASCADE, reminder_id INTEGER, scheduled_at TEXT, action TEXT NOT NULL CHECK(action IN ('taken','skipped','snoozed')), at TEXT NOT NULL)",
+    "CREATE TABLE prescriptions(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL CHECK(length(trim(title)) > 0), doctor TEXT, date TEXT NOT NULL, notes TEXT, image TEXT)",
+    "CREATE TABLE prescription_items(id INTEGER PRIMARY KEY AUTOINCREMENT, prescription_id INTEGER NOT NULL REFERENCES prescriptions(id) ON DELETE CASCADE, medicine_id TEXT, name TEXT NOT NULL, note TEXT)",
     'CREATE TABLE user_barcodes(barcode TEXT PRIMARY KEY, medicine_id TEXT NOT NULL)',
   ],
 ];
+
 
 const kByBarcode = r'''
 SELECT medicine_id FROM medicine_barcodes WHERE barcode = ?1
